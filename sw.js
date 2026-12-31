@@ -1,5 +1,5 @@
-const prefix='hana:'+self.registration.scope+':', version=prefix+'1';
-const files=['./','index.html','poems.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const prefix='hana:'+self.registration.scope+':', version=prefix+'2';
+const files=['./','index.html','poems.js','sakura.mp3','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'}))))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
 for(const name of await caches.keys())if(name.startsWith(prefix)&&name!==version)await caches.delete(name);
