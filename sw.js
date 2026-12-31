@@ -1,4 +1,4 @@
-const prefix='hana:'+self.registration.scope+':', version=prefix+'2';
+const prefix='hana:'+self.registration.scope+':', version=prefix+'3';
 const files=['./','index.html','poems.js','sakura.mp3','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'}))))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
