@@ -1,0 +1,60 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" href="./icon-192.png"><meta name="theme-color" content="#234e47"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="花あわせ"><title>花あわせ｜小倉百人一首</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf6eb;color:#213f39;font:16px/1.7 "Hiragino Mincho ProN","Yu Mincho",serif}main{width:min(94%,560px);margin:auto;text-align:center;padding:18px 0 45px}
+button,select{font:inherit;color:inherit;background:#fffdf6;border:1px solid #ccbd9b;border-radius:9px;padding:11px;cursor:pointer;touch-action:manipulation}button:active{transform:translateY(2px)}button:disabled{opacity:1;cursor:auto}
+.hero{background:#234e47;color:#fff6de;border-radius:16px;position:relative;overflow:hidden;padding:52px 0 74px;margin:10px 0 24px}svg{width:100%;position:absolute;left:0;bottom:0}h1{position:relative;font-size:clamp(36px,10vw,54px);letter-spacing:.12em;margin:0;font-weight:500}small{letter-spacing:.13em;font-size:13px}h2{font-size:21px;letter-spacing:.1em;margin:14px 0}
+.wide,select{width:100%;margin:6px 0}.primary{background:#24574e;color:white;border:0}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.row button{font-size:14px;padding:8px 12px}.row>*{min-width:0}hr{border:none;border-top:1px solid #dbceb6;margin:18px 0}progress{width:100%;accent-color:#ad643d;height:9px}
+.paper{background:#fffef7;border:1px solid #c6ac78;outline:1px solid #d9c299;outline-offset:-6px;margin:13px 0;padding:16px 5px;font-size:clamp(20px,6vw,26px);line-height:1.55;letter-spacing:.06em}.paper small{color:#946032;display:block;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:11px 0}.card{border:3px solid #396454;padding:20px 0 13px;font-size:clamp(14px,4.3vw,21px);position:relative;box-shadow:0 3px 0 #e1dbc9}.card b{position:absolute;left:6px;top:0;font-size:13px;color:#866638}.yes{background:#ddeddf;border-color:#257044}.no{background:#fbe4e0;border-color:#b04a40}.info{padding:13px 16px;text-align:left;background:#fffdf6;border-radius:10px;border:1px solid #d8c9ac}.muted,a{font-size:13px;color:#72644c}.score{font-size:48px;color:#a65340}footer{margin-top:25px}p{margin:8px 0}
+</style>
+<main id="app"></main><script src="poems.js"></script>
+<script>
+const root=document.querySelector('main'),all=poems.map((_,i)=>i),key=new URL('./',location.href).pathname+'hana100v1'
+let s=null,k=0
+try{[s,k]=JSON.parse(localStorage.getItem(key))||[null,0]}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify([s,k]))}catch{}}
+function mix(list){let a=list.slice();for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const hero=`<div class="hero"><svg viewBox="0 0 500 240" aria-hidden="true"><defs><g id="f" fill="#f2bebe">${[0,72,144,216,288].map(n=>'<path transform="rotate('+n+')" d="M0 0Q-16-13-4-22L0-18L4-22Q16-13 0 0"/>').join('')}<circle r="4" fill="#efbb68"/></g></defs>
+<circle cx="427" cy="57" r="34" fill="#f7db95"/>
+<path d="M0 159Q95 121 215 190T500 138V250H0" fill="#56867a"/>
+<path d="M0 208Q140 232 273 175T500 194V250H0" fill="#386961"/>
+<path d="M0 202Q92 145 235 203T500 177V260H0" fill="#133f3e" stroke="#c8a870"/>
+<path d="M-10 126Q28 54 142 21M40 69L58 0" fill="none" stroke="#cbb389" stroke-width="3"/>
+<use href="#f" transform="translate(38 71)"/><use href="#f" transform="translate(59 23) scale(.8)"/><use href="#f" transform="translate(103 35) scale(.65)"/><use href="#f" transform="translate(451 199) scale(.8)"/><use href="#f" transform="translate(412 220) scale(.5)"/></svg><small style="position:relative">小倉百人一首</small><h1>花あわせ</h1></div>`
+function btn(label,action,c=''){return '<button class="wide '+c+'" onclick="'+action+'">'+label+'</button>'}
+function home(){
+root.innerHTML=hero+'<h2>四択かるたクイズ</h2><p>上の句を読んで、下の句を選ぼう。</p>'+
+(s?btn('続きから　'+(s.i+1)+' / '+s.q.length+' 問','play()','primary')+'<div class="muted">新しく始めると途中の記録は入れ替わります</div>':'')+
+btn('おまかせ 10問　→','start(mix(all).slice(0,10))','primary')+
+btn('全100問に挑戦','start(all)')+
+'<hr><label for="range">歌番号を選んで練習</label><div class="row"><select id="range">'+Array.from({length:10},(_,i)=>'<option value="'+i*10+'">第 '+(i*10+1)+' 〜 '+(i*10+10)+' 番</option>').join('')+'</select><button style="flex:none;padding:13px 20px" onclick="rangeStart()">始める</button></div><footer><div id="offline" role="status" class="muted"></div><a href="https://ja.wikisource.org/wiki/小倉百人一首" target="_blank" rel="noopener">原歌・読みの参考　Wikisource</a><br><small class="muted">現代語訳は学習用の意訳です</small></footer>';scrollTo(0,0);showStatus()}
+function rangeStart(){let n=+document.querySelector('select').value;start(all.slice(n,n+10))}
+function start(list){s={q:mix(list),pool:list.slice(),i:0,bad:[]};deal()}
+function deal(){let a=s.q[s.i],pool=s.pool.length>=4?s.pool:all;s.opts=mix([a,...mix(pool.filter(x=>x!==a)).slice(0,3)]);s.pick=null;play();scrollTo(0,0)}
+function choose(x){if(s.pick!==null)return;s.pick=x;if(x!==s.q[s.i])s.bad.push(s.q[s.i]);play();document.querySelector('#next').scrollIntoView({block:'nearest'})}
+function play(){
+save()
+let {q,i,pick,opts,bad}=s,a=q[i],p=poems[a],done=pick!==null,n=i+Number(done),ok=pick===a
+root.innerHTML=`<div class="row"><button onclick="home()">‹ 中断</button><b>花あわせ</b><button onclick="k=2-k;play()">${k?'漢字交じり':'ひらがな'}</button></div><hr><div class="row">第 ${i+1} 問 ／ ${q.length} 問<span>正解　${n-bad.length}</span></div><progress max="${q.length}" value="${n}"></progress>
+<div class="paper"><small>上の句</small>${p[k].replaceAll(' ','<br>')}</div>
+${done?'答え合わせ':'続く下の句を選んでください'}
+<div class="grid">${opts.map((x,j)=>`<button class="card ${done?x===a?'yes':pick===x?'no':'':''}" ${done?'disabled':''} onclick="choose(${x})"><b>${done&&x===a?'○ 正解':done&&x===pick?'×':'一二三四'[j]}</b>${poems[x][k+1].replace(' ','<br>')}</button>`).join('')}</div>
+${done?`<div class="info" role="status"><strong style="color:${ok?'#21683d':'#ae4336'}">${ok?'◎ 正解！':'惜しい！'}</strong>　第${a+1}番　${p[4]}<p>${p[k+1]}</p><small class="muted">現代語訳</small><br>${gloss[a]}</div><button class="wide primary" id="next" onclick="next()">${n===q.length?'結果を見る':'次の問題へ　→'}</button>`:''}`
+}
+let review,again
+function next(){if(s.pick===null)return;if(++s.i<s.q.length)return deal()
+review=s.bad;again=s.pool;s=null;save()
+root.innerHTML=hero+'<h2>結果発表</h2><div class="score">'+(again.length-review.length)+' / '+again.length+'</div>'+(review.length?btn('間違えた '+review.length+' 首を復習','start(review)','primary'):'<h2>全問正解！ お見事です</h2>')+btn('同じ歌でもう一度','start(again)')+btn('最初の画面へ','home()');scrollTo(0,0)}
+let statusText='オフライン用のデータを準備中…'
+function showStatus(){const el=document.getElementById('offline');if(el)el.textContent=statusText}
+home()
+async function prepare(){
+try{
+await navigator.serviceWorker.register('./sw.js')
+await navigator.serviceWorker.ready
+statusText='✓ オフラインでも遊べます'
+}catch{statusText='オフラインの準備ができません。通信環境をご確認ください。'}
+showStatus()
+}
+prepare()
+</script></html>
